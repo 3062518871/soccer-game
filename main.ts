@@ -25,16 +25,14 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-// Screenshots are stored in the repo base64-encoded (*.jpg.b64, plain text — the
-// GitHub snapshot push only handles UTF-8 files) and decoded to real JPEGs here,
-// so the hand-in the judge sees is byte-identical to the original captures.
-if (existsSync(join(here, 'screenshots'))) {
-  for (const name of readdirSync(join(here, 'screenshots'))) {
-    if (!name.endsWith('.jpg.b64')) continue;
-    writeFileSync(
-      join(out, 'screenshots', name.slice(0, -4)),
-      Buffer.from(readFileSync(join(here, 'screenshots', name), 'utf8').trim(), 'base64'),
-    );
+// The repository can only carry text files, so the four JPEG screenshots travel
+// as base64 text and are turned back into image files at hand-in time.
+const shotsDir = join(here, 'screenshots');
+if (existsSync(shotsDir)) {
+  for (const entry of readdirSync(shotsDir)) {
+    if (!entry.endsWith('.b64')) continue;
+    const encoded = readFileSync(join(shotsDir, entry), 'utf8');
+    writeFileSync(join(out, 'screenshots', entry.replace(/\.b64$/, '')), Buffer.from(encoded.trim(), 'base64'));
   }
 }
 
